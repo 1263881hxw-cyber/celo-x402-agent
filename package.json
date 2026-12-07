@@ -1,0 +1,23 @@
+{
+  "name": "celo-x402-agent",
+  "version": "1.0.0",
+  "description": "CeloPay Data Agent: pay-per-call Celo chain data for AI agents, settled in USDC/USDT on Celo via x402",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "agent": "node --env-file-if-exists=.env src/agent.mjs",
+    "demo": "node src/demo.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "viem": "^2.58.10"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
