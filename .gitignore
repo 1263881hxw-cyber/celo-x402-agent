@@ -1,3 +1,4 @@
 node_modules/
 .env
+.agent-wallet.json
 *.log

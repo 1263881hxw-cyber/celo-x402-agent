@@ -50,7 +50,9 @@ const required = b64decode(first.headers.get("PAYMENT-REQUIRED"));
 console.log(`402 received. Resource: ${required.resource.description}`);
 
 // 2) Pick an offer this agent can pay, enforce the budget guardrail.
-const offer = required.accepts.find((a) => a.network === cfg.network && a.scheme === "exact");
+const prefer = (process.env.PREFER_ASSET || "").toLowerCase();
+const offers = required.accepts.filter((a) => a.network === cfg.network && a.scheme === "exact");
+const offer = offers.find((a) => prefer && a.asset.toLowerCase() === prefer) || offers[0];
 if (!offer) { console.error("No payable offer for", cfg.network); process.exit(1); }
 const priceUsdc = Number(offer.amount) / 1e6;
 console.log(`Offer: ${priceUsdc} USDC (asset ${offer.asset}) -> payTo ${offer.payTo}`);
@@ -76,6 +78,8 @@ const payload = {
   accepted: offer,
   payload: { signature, authorization },
 };
+// Echo declared extensions (e.g. builder-code attribution) back to the seller.
+if (required.extensions) payload.extensions = required.extensions;
 
 // 4) Retry with payment; the server verifies, runs, settles, and returns a receipt.
 const paid = await fetch(`${BASE}${path}`, { headers: { "PAYMENT-SIGNATURE": b64encode(payload) } });

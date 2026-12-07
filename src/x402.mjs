@@ -43,13 +43,22 @@ export function paymentRequirements(cfg, { amount, payTo, asset, name = "USDC", 
   };
 }
 
-export function paymentRequiredBody(cfg, { resource, description, mimeType = "application/json", accepts, error = "payment_required" }) {
-  return {
+// ERC-8021 attribution code (Celo builder code). Declared in the 402 as the
+// x402 `builder-code` extension; the client echoes it in the payment payload
+// and the facilitator appends the ERC-8021 calldata suffix at settlement.
+export const ATTRIBUTION_CODE = "celo_7cd556535570";
+
+export function paymentRequiredBody(cfg, { resource, description, mimeType = "application/json", accepts, error = "payment_required", attributionCode = ATTRIBUTION_CODE }) {
+  const body = {
     x402Version: 2,
     error,
     resource: { url: resource, description, mimeType },
     accepts,
   };
+  if (attributionCode) {
+    body.extensions = { "builder-code": { info: { a: attributionCode } } };
+  }
+  return body;
 }
 
 export const b64encode = (obj) => Buffer.from(JSON.stringify(obj), "utf8").toString("base64");
@@ -57,7 +66,7 @@ export const b64decode = (s) => JSON.parse(Buffer.from(s, "base64").toString("ut
 
 async function facilitatorPost(cfg, path, body, apiKey) {
   const headers = { "Content-Type": "application/json" };
-  if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+  if (apiKey) headers["X-API-Key"] = apiKey;
   const res = await fetch(`${cfg.facilitator}${path}`, {
     method: "POST",
     headers,
