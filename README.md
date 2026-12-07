@@ -91,6 +91,10 @@ BUYER_PRIVATE_KEY=0x... npm run agent -- block 12345678
 | `BUYER_PRIVATE_KEY` | Buyer agent's throwaway key (never commit) |
 | `MAX_PRICE_USDC` | Buyer agent per-call budget cap (default 0.01) |
 
+## Mainnet status
+
+Mainnet wiring is complete: facilitator API key created (100 free mainnet settlement credits), the 402 declares the ERC-8021 `builder-code` extension (`celo_7cd556535570`), and the facilitator's mainnet `/verify` accepts our payment payloads. The ERC-8004 registration file is published at `agent-registration.json`; the on-chain registration and first paid mainnet call are scripted (`scripts/register-8004.mjs`, `scripts/mainnet-pay.mjs`) and pending a tiny amount of CELO/stablecoin at the agent wallet after the hackathon faucets closed on 2026-12-07. Full status and evidence: [MAINNET.md](MAINNET.md).
+
 ## Security notes
 
 - The resource server is keyless: it only advertises a public receiving address and never signs anything.
